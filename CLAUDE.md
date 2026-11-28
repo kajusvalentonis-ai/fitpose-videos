@@ -18,6 +18,12 @@ Short vertical ads (1080×1920, 30 fps, 10–12 s) for FitPose (fitpose-2.vercel
 - End card: "Link in bio" + "or comment <WORD>".
 - Captions: hook line, 1–2 short sentences, "🔗 Link in bio", "💬 Comment WORD for the link", 5 correctly spelled hashtags ending with #fitpose. Check spelling of every hashtag.
 
+## Positioning (from the Nov 28 competitor check)
+- Many free iPhone form-check apps exist (FormLab, SquatEye, FormCoach, Form Factor, Squat Trainer). Most are iPhone-only app downloads that film you live.
+- FitPose's edge, which videos should show: it runs in the browser on ANY phone (iPhone or Android), with no app download, and checks a clip you ALREADY filmed. Use lines like "no app to download", "works on Android too", "use a video you already have".
+- At least 1 of every 2 new videos should carry one of these lines on screen (in the hook or the end card), not only in the caption.
+- Vary the end-card comment word and the hook format (question, POV, number, before/after, myth vs fact) so no two days look alike.
+
 ## Post schedule (Buffer)
 - Organization "My organization" id 6b06e238e6466fe00add13d9. Channels: TikTok "fitpose" 6b06e35b8541f09ecb9d1088, Instagram "fitp.ose" 6b06e6968541f09ecb9d2cc1 (metadata instagram {type:"reel", shouldShareToFeed:true}).
 - 2 videos a day. Slots (UTC): 17:30 (12:30 pm New York) and 00:30 (7:30 pm New York). Instagram goes 15 min after TikTok.
