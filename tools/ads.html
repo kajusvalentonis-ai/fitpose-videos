@@ -74,7 +74,7 @@ function P(x,y){return{x,y}}
 function add(p,len,ang){return P(p.x+len*Math.sin(ang),p.y-len*Math.cos(ang))} // ang from vertical, + = forward(right)
 function squatJ(d,f={}){ // f: wink(0..1) lean(deg extra) shallow(0..1)
   const dd=d*(1-.35*(f.shallow||0));
-  const ank=P(0,0),as=rad(dd*36),knee=add(ank,L.shin,as);
+  const ank=P(0,0),as=rad(dd*(f.shin??36)),knee=add(ank,L.shin,as);
   const at=rad(-dd*(102)),hip=add(knee,L.thigh,at);
   let ab=Math.asin(clamp((45-hip.x)/L.torso,-1,1));ab+=rad((f.lean||0)*dd);
   const sh=add(hip,L.torso,ab);
@@ -181,7 +181,7 @@ function wipe(t,t0,col){const k=seg(t,t0,t0+.35);if(k<=0||k>=1)return;const x=le
 function cam(t,hits,fn){ // hits: [[time,strength]] -> zoom punch + shake
   let z=1,sx=0,sy=0;for(const[h,s]of hits){const k=t-h;if(k>=0&&k<.35){const e=Math.exp(-k*12);z+=.06*s*e;sx+=Math.sin(k*90)*22*s*e;sy+=Math.cos(k*77)*18*s*e}}
   X.save();X.translate(540+sx,960+sy);X.scale(z,z);X.translate(-540,-960);fn();X.restore()}
-function cta(t,t0,word){const k=seg(t,t0,t0+.4);if(k<=0)return;
+function cta(t,t0,word,tag){const k=seg(t,t0,t0+.4);if(k<=0)return;
   X.save();X.globalAlpha=eo(k);X.fillStyle='#060609e8';X.fillRect(0,0,W,H);X.restore();
   bgBurst(t,t0);
   logo(410,560,1.2*back(seg(t,t0,t0+.4)),eo(k));
@@ -191,6 +191,7 @@ function cta(t,t0,word){const k=seg(t,t0,t0+.4);if(k<=0)return;
   pill('LINK IN BIO',540,1170,64,C.lime,'#000',{scale:lerp(.6,1,back(seg(t,t0+.5,t0+.8)))*(1+.04*Math.sin(t*9)),alpha:k2,glow:C.lime});
   pill('or comment '+word,540,1330,52,'#ffffff14','#fff',{alpha:eo(seg(t,t0+.7,t0+1)),border:'#ffffff40',f:'IX'});
   arrow(540,1450,540,1560,C.lime,10*eo(seg(t,t0+.8,t0+1)));
+  if(tag){const k3=seg(t,t0+.9,t0+1.2);if(k3>0)pill(tag,540,1680,44,C.cyan,'#000',{scale:back(k3)*(1+.03*Math.sin(t*7)),glow:C.cyan,f:'IX'})}
 }
 function bgBurst(t,t0){const k=t-t0;if(k<0)return;X.save();X.translate(540,900);X.rotate(k*.4);const n=18;for(let i=0;i<n;i++){X.rotate(Math.PI*2/n);X.fillStyle=i%2?C.lime+'14':C.violet+'14';X.beginPath();X.moveTo(0,0);X.lineTo(1400,-120);X.lineTo(1400,120);X.fill()}X.restore()}
 function brand(a=1){logo(70,1830,.62,a*.9)}
@@ -377,6 +378,120 @@ V.pov={D:12,beats:[0,1.6,5.4,8.6,10.2],sfx:[['hit',0],['pop',1.6],['scan',2.0],[
    confetti(t,9.6,70,9);flash(t,5.4,C.lime);
   });
   wipe(t,8.4,C.lime);if(t<10.2)brand();cta(t,10.2,'FORM');vignette();
+ }};
+// 6) SPOT THE MISTAKE — 3 rapid rounds
+function stamp(s,x,y,size,col,fg,k,rot=-.1){if(k<=0)return;const sc=lerp(2.4,1,eo(k));X.save();X.translate(x,y);X.rotate(rot);X.scale(sc,sc);X.globalAlpha=clamp(k*4);
+  X.font=`${size}px IB`;const w=X.measureText(s).width+size*.7,h=size*1.25;X.shadowColor=col;X.shadowBlur=50;X.fillStyle=col;rr(-w/2,-h/2,w,h,24);X.fill();X.shadowBlur=0;
+  X.lineWidth=8;X.strokeStyle='#fff';rr(-w/2+12,-h/2+12,w-24,h-24,16);X.stroke();X.restore();T(s,x,y+size*.05,size,fg,{rot,scale:sc,alpha:clamp(k*4)})}
+V.spot={D:12,beats:[0,1.6,2.7,4.3,5.4,7.0,8.1,9.7],sfx:[['hit',0],['tick',.4],['tick',.9],['tick',1.4],['buzz',1.6],['whoosh',2.6],['tick',3.1],['tick',3.6],['tick',4.1],['buzz',4.3],['whoosh',5.3],['tick',5.8],['tick',6.3],['tick',6.8],['buzz',7.0],['whoosh',8.0],['ding',8.6],['confetti',8.6],['whoosh',9.6],['pop',9.85]],
+ draw(t){
+  const RD=2.7,RV=1.6;
+  const rounds=[{a:C.pink,b:C.blue,lab:['KNEES','CAVE IN'],fix:'push knees out over toes',tc:C.pink},
+               {a:C.orange,b:C.cyan,lab:['LOWER BACK','ROUNDS'],fix:'brace + stop before it tucks',tc:C.orange},
+               {a:C.cyan,b:C.pink,lab:['HIPS SHOOT','UP FIRST'],fix:'chest + hips rise together',tc:C.cyan}];
+  cam(t,[[0,1.3],[1.6,1.3],[2.7,1],[4.3,1.3],[5.4,1],[7.0,1.3],[8.1,1],[8.6,1.2],[9.7,1]],()=>{
+   if(t<8.1){
+    const r=Math.min(2,Math.floor(t/RD)),lt=t-r*RD,rev=lt>=RV,R=rounds[r];
+    bg(t,rev?C.red:R.a,R.b);
+    const mt=rev?r*RD+RV+(lt-RV)*.4:t; // slow-mo after reveal
+    if(r===0){const d=cyc(mt+.7,1.5);const parts=front(d,1.1,540,1720,1.12,{pc:C.orange,c1:C.violet,c2:C.pink});
+      if(rev){frontSkel(parts,C.red);if(d>.3)parts.forEach((p,i)=>arrow(p.K.x+(i?1:-1)*180,p.K.y-20,p.K.x+(i?1:-1)*60,p.K.y-20,C.red,14))}}
+    else if(r===1){const d=cyc(mt+.7,1.5);const J=squatJ(d,{wink:1.3,lean:10});const ox=380,oy=1700,s=1.3;
+      side(J,ox,oy,s,{c1:C.blue,c2:C.yellow,pc:C.pink});
+      if(rev){const sk=skel(J,ox,oy,s,C.cyan,{spineCol:C.red});const m=P((sk.h.x+sk.sh.x)/2,(sk.h.y+sk.sh.y)/2);
+        X.save();X.strokeStyle=C.red;X.lineWidth=9;X.shadowColor=C.red;X.shadowBlur=30;X.beginPath();X.arc(m.x,m.y,150+12*Math.sin(t*12),0,7);X.stroke();X.restore()}}
+    else{const p=Math.min(1,(mt%1.3)/1.1);const J=dlJ(eio(p),true);const ox=470,oy=1720,s=1.22;
+      side(J,ox,oy,s,{c1:C.violet,c2:C.yellow,pc:C.orange});
+      if(rev){const sk=skel(J,ox,oy,s,C.cyan,{spineCol:C.red});X.save();X.strokeStyle=C.red;X.lineWidth=9;X.shadowColor=C.red;X.shadowBlur=30;X.beginPath();X.arc(sk.h.x,sk.h.y,95+10*Math.sin(t*12),0,7);X.stroke();X.restore()}}
+    // top UI
+    pill('ROUND '+(r+1)+'/3',540,150,44,R.tc,'#000',{scale:back(seg(lt,0,.25)),glow:R.tc});
+    if(!rev){
+      pop([['SPOT',C.white],['THE',C.white]],540,285,110,lt,r?0:0);
+      pop([['MISTAKE',R.tc]],540,410,130,lt,.12,.09,{glow:R.tc});
+      const left=1-seg(lt,0,RV);X.fillStyle='#ffffff20';rr(160,525,760,30,15);X.fill();
+      X.save();X.shadowColor=left>.35?C.yellow:C.red;X.shadowBlur=25;X.fillStyle=left>.35?C.yellow:C.red;rr(160,525,760*left,30,15);X.fill();X.restore();
+      T((left*1.6).toFixed(1)+'s',540,610,52,'#fff',{f:'IX'});
+    } else {
+      stamp('✕',880,700,100,C.red,'#fff',seg(lt,RV,RV+.2),.15);
+      pop([[R.lab[0],C.white]],540,270,104,lt,RV+.02);
+      pop([[R.lab[1],C.red]],540,395,112,lt,RV+.12,.09,{glow:C.red});
+      const k=seg(lt,RV+.4,RV+.65);if(k>0)pill('✓ fix: '+R.fix,540,530,42,'#0b2e0bdd',C.lime,{scale:back(k),border:C.lime,f:'IX'});
+    }
+   } else if(t<9.7){
+    bg(t,C.violet,C.lime);
+    pop([['HOW',C.white],['MANY',C.white]],540,270,120,t,8.1);
+    pop([['DID',C.white],['YOU',C.white],['GET?',C.lime]],540,410,120,t,8.25,.09,{glow:C.lime});
+    ['KNEES','BACK','HIPS'].forEach((s2,i)=>{const k=seg(t,8.35+i*.15,8.6+i*.15);if(k<=0)return;const x=220+i*320,y=840+Math.sin(t*6+i)*14,col=[C.pink,C.orange,C.cyan][i];
+      X.save();X.translate(x,y);X.scale(back(k),back(k));X.shadowColor=col;X.shadowBlur=40;X.fillStyle=col;X.beginPath();X.arc(0,0,125,0,7);X.fill();X.shadowBlur=0;X.restore();
+      T(String(i+1),x,y-18,110,'#000',{scale:back(k)});T(s2,x,y+70,36,'#000',{scale:back(k),f:'IX'});});
+    const k1=seg(t,8.8,9.05);if(k1>0)pill('FitPose spots these',540,1200,58,'#fff','#000',{scale:back(k1)});
+    const k2=seg(t,9.0,9.25);if(k2>0)pill('in a video you ALREADY have',540,1350,48,C.cyan,'#000',{scale:back(k2),glow:C.cyan,f:'IX'});
+   }
+   confetti(t,8.6,90,11);flash(t,1.6,C.red);flash(t,4.3,C.red);flash(t,7.0,C.red);flash(t,8.1,C.lime);
+  });
+  wipe(t,2.55,C.yellow);wipe(t,5.25,C.pink);wipe(t,7.95,C.lime);
+  if(t<9.7)brand();cta(t,9.7,'SPOT','no app to download');vignette();
+ }};
+// 7) MYTH vs FACT — knees past toes
+function toeLine(x,y0,y1,col,lab){X.save();X.setLineDash([22,18]);X.lineDashOffset=-performance.now()*0;X.strokeStyle=col;X.lineWidth=7;X.shadowColor=col;X.shadowBlur=20;
+  X.beginPath();X.moveTo(x,y0);X.lineTo(x,y1);X.stroke();X.restore();if(lab)pill(lab,x,y1-35,32,col,'#000',{f:'IX'})}
+V.myth={D:11.5,beats:[0,1.8,3.6,6.2,8.4,9.5],sfx:[['hit',0],['buzz',.5],['buzz',1.8],['buzz',2.4],['whoosh',3.5],['ding',3.9],['ding',4.6],['ding',5.2],['whoosh',6.1],['pop',6.4],['pop',6.7],['riser',7.8],['ding',8.4],['confetti',8.4],['pop',8.7],['pop',9.0],['whoosh',9.4],['pop',9.65]],
+ draw(t){
+  cam(t,[[0,1.4],[.5,.7],[1.8,.7],[2.4,.7],[3.6,1.4],[6.2,1],[8.4,1.3],[9.5,1]],()=>{
+   if(t<3.6){
+    bg(t,C.red,C.pink);
+    const d=cyc(t+.7,1.6),J=squatJ(d,{shin:7}),ox=440,oy=1760,s=1.15;
+    side(J,ox,oy,s,{c1:C.violet,c2:C.pink,pc:C.yellow});
+    const sk=skel(J,ox,oy,s,C.cyan,{spineCol:t>.5?C.red:C.cyan});
+    toeLine(ox+100*s,oy+40,oy-480,C.yellow,'TOE LINE');
+    stamp('MYTH',540,190,120,C.red,'#fff',seg(t,0,.25));
+    pop([['“KNEES',C.white],['NEVER',C.red]],540,370,104,t,.1);
+    pop([['PAST',C.white],['TOES”',C.white]],540,490,104,t,.3);
+    const k1=seg(t,1.8,2.05);if(k1>0)pill('✕ chest folds forward',540,630,40,C.red,'#fff',{scale:back(k1),glow:C.red,f:'IX'});
+    const k2=seg(t,2.4,2.65);if(k2>0)pill('✕ lower back takes the load',540,730,40,C.red,'#fff',{scale:back(k2),glow:C.red,f:'IX'});
+    if(d>.5)angleTag(P(sk.sh.x-130,sk.sh.y-120),Math.round(J.ab*180/Math.PI)+'° lean',C.red,{fg:'#fff',size:40});
+   } else if(t<6.2){
+    bg(t,C.lime,C.cyan);
+    const d=cyc(t-3.6,1.6),J=squatJ(d),ox=440,oy=1760,s=1.15;
+    side(J,ox,oy,s,{c1:'#2E7D32',c2:C.lime,pc:C.blue});
+    const sk=skel(J,ox,oy,s,C.lime);
+    toeLine(ox+100*s,oy+40,oy-480,C.yellow,'TOE LINE');
+    stamp('FACT',540,190,120,C.lime,'#000',seg(t,3.6,3.85),.08);
+    pop([['KNEES',C.white],['CAN',C.lime],['PASS',C.white]],540,370,100,t,3.7);
+    pop([['YOUR',C.white],['TOES',C.lime]],540,490,104,t,3.9,.09,{glow:C.lime});
+    const k0=seg(t,4.2,4.45);if(k0>0)pill('if your heels stay flat',540,600,40,'#ffffff20','#fff',{scale:back(k0),f:'IX'});
+    const k1=seg(t,4.6,4.85);if(k1>0)pill('✓ chest stays up',540,695,38,'#0b2e0bdd',C.lime,{scale:back(k1),border:C.lime,f:'IX'});
+    const k2=seg(t,5.2,5.45);if(k2>0)pill('✓ deeper, smoother squat',540,785,38,'#0b2e0bdd',C.lime,{scale:back(k2),border:C.lime,f:'IX'});
+    if(d>.5)angleTag(P(sk.sh.x-130,sk.sh.y-120),Math.round(J.ab*180/Math.PI)+'° lean',C.lime,{size:40});
+   } else if(t<8.4){
+    bg(t,C.violet,C.orange);
+    const d=cyc(t-6.2,1.5);
+    const JL=squatJ(d,{shin:7}),JR=squatJ(d);
+    X.save();X.fillStyle='#ffffff30';X.fillRect(538,700,4,1000);X.restore();
+    toeLine(250+100,1680,1180,C.red);toeLine(770+100,1680,1180,C.lime);
+    side(JL,250,1660,1,{c1:C.violet,c2:C.pink,pc:C.yellow,glow:20});skel(JL,250,1660,1,C.red);
+    side(JR,770,1660,1,{c1:'#2E7D32',c2:C.lime,pc:C.blue,glow:20});skel(JR,770,1660,1,C.lime);
+    pill('MYTH',280,1000,52,C.red,'#fff',{scale:back(seg(t,6.3,6.55))});
+    pill('FACT',800,1000,52,C.lime,'#000',{scale:back(seg(t,6.5,6.75)),glow:C.lime});
+    angleTag(P(280,1760),'lean '+Math.round(JL.ab*180/Math.PI)+'°  ✕',C.red,{fg:'#fff',size:42,scale:back(seg(t,6.4,6.7))});
+    angleTag(P(800,1760),'lean '+Math.round(JR.ab*180/Math.PI)+'°  ✓',C.lime,{size:42,scale:back(seg(t,6.6,6.9))});
+    pop([['SAME',C.white],['SQUAT.',C.white]],540,270,112,t,6.25);
+    pop([['HAPPIER',C.lime],['BACK.',C.lime]],540,400,112,t,6.45,.09,{glow:C.lime});
+    const k=seg(t,7.2,7.45);if(k>0)pill('FitPose measures YOUR lean',540,540,44,C.yellow,'#000',{scale:back(k),glow:C.yellow,f:'IX'});
+   } else if(t<9.5){
+    bg(t,C.cyan,C.pink);
+    pop([['WORKS',C.white],['ON',C.white]],540,300,120,t,8.4);
+    pop([['ANY',C.cyan],['PHONE',C.cyan]],540,440,140,t,8.55,.09,{glow:C.cyan});
+    [['iPhone',C.pink,330],['Android',C.lime,750]].forEach(([s2,col,x],i)=>{const k=seg(t,8.6+i*.2,8.9+i*.2);if(k<=0)return;const y=930+Math.sin(t*5+i*2)*18,sc=back(k);
+      X.save();X.translate(x,y);X.rotate((i?1:-1)*.08);X.scale(sc,sc);X.shadowColor=col;X.shadowBlur=60;X.fillStyle='#111';rr(-130,-240,260,480,46);X.fill();X.shadowBlur=0;
+      X.fillStyle=col;rr(-112,-222,224,444,34);X.fill();X.fillStyle='#000';rr(-40,-210,80,18,9);X.fill();X.restore();
+      T('✓',x,y-40,150,'#000',{scale:sc,rot:(i?1:-1)*.08});T(s2,x,y+110,46,'#000',{scale:sc,f:'IX',rot:(i?1:-1)*.08});});
+    const k1=seg(t,9.0,9.2);if(k1>0)pill('no app to download',540,1330,56,'#fff','#000',{scale:back(k1)});
+    const k2=seg(t,9.15,9.35);if(k2>0)pill('use a video you already have',540,1470,44,C.yellow,'#000',{scale:back(k2),glow:C.yellow,f:'IX'});
+   }
+   confetti(t,8.4,90,13);flash(t,3.6,C.lime);flash(t,6.2);flash(t,8.4,C.cyan);
+  });
+  wipe(t,3.4,C.lime);wipe(t,8.2,C.cyan);if(t<9.5)brand();cta(t,9.5,'MYTH','works on iPhone + Android');vignette();
  }};
 window.V=V;window.render=(name,t)=>{V[name].draw(t)};
 window.ready=document.fonts.load('100px IB').then(()=>Promise.all(['IBI','IX','IM'].map(f=>document.fonts.load('60px '+f))));

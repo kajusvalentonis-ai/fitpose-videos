@@ -8,7 +8,11 @@
 | 08 | 08_dead.mp4 | Deadlift, hips shoot up first + bar path drift, slow-mo → chest & hips rise together | 2026-11-30 17:30 |
 | 09 | 09_quiz.mp4 | Quiz: 3 squats A/B/C, "only one is safe", countdown, reveal B | 2026-11-29 00:30 |
 | 10 | 10_pov.mp4 | POV phone demo: upload, 0→99% analysis, score + 3 fixes, next set 91% | 2026-12-01 00:30 |
+| 11 | 11_spot.mp4 | "Spot the mistake" game: 3 rapid rounds (knee cave, lower back rounds, deadlift hips first), 1.6 s timer bar, slow-mo red reveal + fix, "how many did you get?"; end card "no app to download", word SPOT | 2026-12-01 17:30 |
+| 12 | 12_myth.mp4 | Myth vs fact: "knees never past toes" (red, chest folds, live lean °) → FACT knees can pass toes if heels flat (lime) → split screen lean 65° vs 33° → "works on ANY phone" iPhone/Android, no app; word MYTH | 2026-12-02 00:30 |
 
 Performance before the redesign (Buffer, Nov 13–27): TikTok median ~200 views, avg watch ~4 s; Instagram ~120 views.
 
-Ideas not made yet: bench press elbow flare (top view), overhead press lower-back arch, lunge balance "tightrope feet", "3 signs your squat is fine", lat pulldown swinging, RDL vs deadlift, "rate my form" series Day 1/2/3, myth vs fact, coach vs app split screen.
+Ideas not made yet: bench press elbow flare (top view), overhead press lower-back arch, lunge balance "tightrope feet", "3 signs your squat is fine", lat pulldown swinging, RDL vs deadlift, "rate my form" series Day 1/2/3, more myth vs fact (e.g. "always go ass-to-grass", "never round your back on anything"), coach vs app split screen, spot-the-mistake round 2 (bench/OHP/lunge).
+
+Nov 29 metrics check (last 7 days): best = 09_quiz (TikTok 259 views, IG 124 views with 6.8 s avg watch). Interactive/game formats do best → 11_spot and 12_myth lean on that.
