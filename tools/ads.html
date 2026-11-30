@@ -493,6 +493,125 @@ V.myth={D:11.5,beats:[0,1.8,3.6,6.2,8.4,9.5],sfx:[['hit',0],['buzz',.5],['buzz',
   });
   wipe(t,3.4,C.lime);wipe(t,8.2,C.cyan);if(t<9.5)brand();cta(t,9.5,'MYTH','works on iPhone + Android');vignette();
  }};
+// 8) THIS or THAT — 4 rapid split-screen rounds
+function panel(x,col,state,k){ // state 0 neutral, 1 good, -1 bad
+  X.save();const c=state===1?C.lime:state===-1?C.red:col;X.fillStyle=c+(state?'26':'1c');rr(x-255,690,510,1080,44);X.fill();
+  X.lineWidth=state?12:5;X.strokeStyle=c;X.shadowColor=c;X.shadowBlur=state?50:20;rr(x-255,690,510,1080,44);X.stroke();X.restore()}
+V.thisthat={D:11.5,beats:[0,2,4,6,8,9.5],sfx:[['hit',0],['tick',.35],['tick',.7],['ding',1.0],['buzz',1.08],['whoosh',1.95],['tick',2.35],['tick',2.7],['ding',3.0],['buzz',3.08],['whoosh',3.95],['tick',4.35],['tick',4.7],['ding',5.0],['buzz',5.08],['whoosh',5.95],['tick',6.35],['tick',6.7],['ding',7.0],['buzz',7.08],['whoosh',7.95],['ding',8.3],['confetti',8.3],['whoosh',9.4],['pop',9.65]],
+ draw(t){
+  const RD=2,RV=1;
+  const R=[{bad:0,a:C.pink,b:C.blue,good:'KNEES OUT',badl:'KNEES CAVE',kind:'front'},
+           {bad:1,a:C.orange,b:C.violet,good:'BACK FLAT',badl:'BACK ROUNDS',kind:'wink'},
+           {bad:0,a:C.yellow,b:C.pink,good:'FULL DEPTH',badl:'HALF REP',kind:'depth'},
+           {bad:1,a:C.cyan,b:C.orange,good:'HIPS + CHEST',badl:'HIPS FIRST',kind:'dl'}];
+  cam(t,[[0,1.3],[1,1.2],[2,1],[3,1.2],[4,1],[5,1.2],[6,1],[7,1.2],[8,1.1],[8.3,1.2],[9.5,1]],()=>{
+   if(t<8){
+    const r=Math.min(3,Math.floor(t/RD)),lt=t-r*RD,rev=lt>=RV,Q=R[r];
+    bg(t,Q.a,Q.b,{grid:false});
+    const mt=rev?r*RD+RV+(lt-RV)*.5:t;
+    [270,810].forEach((x,i)=>{const isBad=i===Q.bad;const st=rev?(isBad?-1:1):0;const col=i?C.cyan:C.pink;
+      const bob=(1-eo(seg(lt,0,.3)))*(i?1:-1)*500;X.save();X.translate(bob,0);
+      panel(x,col,st);
+      const pc=[C.orange,C.blue,C.yellow,C.pink][r];
+      const c1=st===1?'#2E7D32':C.violet,c2=st===1?C.lime:st===-1?C.red:col;
+      if(Q.kind==='front'){const d=cyc(mt+.7,1.4);const parts=front(d,isBad?1.1:-.2,x,1640,.66,{pc,c1,c2,glow:18});if(rev)frontSkel(parts,isBad?C.red:C.lime);}
+      else if(Q.kind==='dl'){const p=Math.min(1,((mt+.3)%1.4)/1.15);const J=dlJ(eio(p),isBad);const ox=x+20,oy=1640,s=.72;side(J,ox,oy,s,{c1,c2,pc,glow:18});if(rev)skel(J,ox,oy,s,isBad?C.red:C.lime);}
+      else{const d=cyc(mt+.7,1.4);const f=Q.kind==='wink'?(isBad?{wink:1.3,lean:10}:{}):(isBad?{shallow:1}:{});const J=squatJ(d,f);const ox=x-20,oy=1640,s=.86;
+        side(J,ox,oy,s,{c1,c2,pc,glow:18});if(rev)skel(J,ox,oy,s,isBad?C.red:C.lime,Q.kind==='wink'&&isBad?{legCol:C.cyan}:{});}
+      X.restore();
+      if(!rev)pill(i?'THAT':'THIS',x,1720,52,col,'#000',{scale:back(seg(lt,.15+i*.1,.4+i*.1)),glow:col});
+      else{const k=seg(lt,RV+(isBad?.08:0),RV+.3+(isBad?.08:0));
+        pill((isBad?'✕ ':'✓ ')+(isBad?Q.badl:Q.good),x,1720,38,isBad?C.red:C.lime,isBad?'#fff':'#000',{scale:back(k),glow:isBad?C.red:C.lime,f:'IX'});
+        T(isBad?'✕':'✓',x,860,190,isBad?C.red:C.lime,{scale:back(k),glow:isBad?C.red:C.lime,stroke:14});}
+    });
+    pill('ROUND '+(r+1)+'/4',540,140,44,Q.a,'#000',{scale:back(seg(lt,0,.25)),glow:Q.a});
+    if(!rev){
+      pop([['THIS',C.pink],['or',C.white],['THAT?',C.cyan]],540,290,126,lt,0,.08,{glow:'#fff3'});
+      const left=1-seg(lt,0,RV);X.fillStyle='#ffffff20';rr(190,420,700,28,14);X.fill();
+      X.save();X.fillStyle=left>.4?C.yellow:C.red;X.shadowColor=X.fillStyle;X.shadowBlur=25;rr(190,420,700*left,28,14);X.fill();X.restore();
+      pill('which one is right?',540,540,40,'#ffffff18','#fff',{alpha:eo(seg(lt,.2,.4)),f:'IX'});
+    } else {
+      const gi=1-Q.bad;pop([[gi?'THAT':'THIS',C.lime],['ONE!',C.white]],540,290,130,lt,RV,.1,{glow:C.lime});
+      const k=seg(lt,RV+.35,RV+.6);if(k>0)pill(['knees follow your toes','brace before you go down','hips to knee height or lower','chest and hips rise together'][r],540,450,42,'#0b2e0bdd',C.lime,{scale:back(k),border:C.lime,f:'IX'});
+    }
+   } else if(t<9.5){
+    bg(t,C.violet,C.lime);
+    pop([['4',C.lime],['FOR',C.white],['4?',C.white]],540,270,140,t,8.0,.1,{glow:C.lime});
+    for(let i=0;i<4;i++){const k=seg(t,8.15+i*.1,8.4+i*.1);if(k<=0)continue;const x=195+i*230,y=600+Math.sin(t*7+i)*14,col=[C.pink,C.orange,C.yellow,C.cyan][i];
+      X.save();X.translate(x,y);X.scale(back(k),back(k));X.shadowColor=col;X.shadowBlur=40;X.fillStyle=col;X.beginPath();X.arc(0,0,92,0,7);X.fill();X.restore();T('✓',x,y,100,'#000',{scale:back(k)});}
+    pop([['WHICH',C.white],['ONE',C.white],['IS',C.white]],540,870,104,t,8.5);
+    pop([['YOU?',C.pink]],540,1000,150,t,8.65,.1,{glow:C.pink});
+    const k1=seg(t,8.85,9.1);if(k1>0)pill('FitPose checks YOUR clip',540,1200,54,'#fff','#000',{scale:back(k1)});
+    const k2=seg(t,9.0,9.25);if(k2>0)pill('works on Android too',540,1340,48,C.lime,'#000',{scale:back(k2),glow:C.lime,f:'IX'});
+   }
+   confetti(t,8.3,100,17);for(let i=0;i<4;i++)flash(t,i*2+1,C.lime,.15);flash(t,8,C.white);
+  });
+  wipe(t,1.85,C.yellow);wipe(t,3.85,C.pink);wipe(t,5.85,C.cyan);wipe(t,7.85,C.lime);
+  if(t<9.5)brand();cta(t,9.5,'PICK','works on iPhone + Android');vignette();
+ }};
+// 9) LEVEL UP — arcade game HUD
+function floatTxt(s,x,y,col,t,t0,size=70){const k=(t-t0)/.9;if(k<0||k>1)return;T(s,x,y-k*220,size,col,{scale:.5+.5*back(clamp(k*4)),alpha:1-k*k,glow:col,stroke:size*.14})}
+function hudBar(x,y,w,h,val,col,lab){X.save();X.fillStyle='#000a';rr(x-6,y-6,w+12,h+12,10);X.fill();X.fillStyle='#ffffff18';rr(x,y,w,h,6);X.fill();
+  X.shadowColor=col;X.shadowBlur=30;X.fillStyle=col;rr(x,y,Math.max(h,w*clamp(val)),h,6);X.fill();X.shadowBlur=0;
+  X.fillStyle='#ffffff40';rr(x+6,y+4,Math.max(0,w*clamp(val)-12),h*.3,4);X.fill();X.restore();T(lab,x,y-30,34,'#fff',{align:'left',f:'IX',ls:4})}
+const RB=['#FF3B5C','#FF8A00','#FFD23F','#C8FF3D','#22D3EE','#8B5CF6','#FF4FD8'];
+V.level={D:11.4,beats:[0,1.5,3,3.8,4.5,5.7,6.9,7.4,9.4],sfx:[['hit',0],['buzz',.15],['buzz',1.65],['riser',2.4],['hit',3.0],['ding',3.1],['whoosh',3.75],['pop',4.47],['pop',5.67],['pop',6.87],['riser',6.8],['ding',7.4],['confetti',7.4],['ding',7.9],['pop',8.4],['pop',8.6],['pop',8.8],['whoosh',9.3],['pop',9.55]],
+ draw(t){
+  cam(t,[[0,1.4],[.15,.9],[1.65,.9],[3,1.5],[3.8,1],[4.47,.8],[5.67,.9],[6.87,1],[7.4,1.6],[9.4,1]],()=>{
+   const bad=t<3,pw=t>=3&&t<3.8,lv=t>=7.4;
+   const hp=bad?lerp(.62,.18,seg(t,0,2.9)):pw?.18:lerp(.18,1,seg(t,3.8,7.2));
+   const bottoms=[4.47,5.67,6.87];const reps=bottoms.filter(b=>t>=b).length;
+   if(bad)bg(t,C.red,C.violet,{grid:true});else if(lv)bg(t,RB[Math.floor(t*6)%7],RB[(Math.floor(t*6)+3)%7]);else bg(t,C.cyan,C.pink);
+   if(!lv){
+    // lifter
+    const d=bad||pw?cyc(t+.7,1.5):cyc(t-3.8,1.2);const J=squatJ(d,bad||pw?{wink:1.3,lean:10}:{});const ox=420,oy=1690,s=1.2;
+    const gl=bad?{c1:C.violet,c2:C.red,pc:C.yellow}:{c1:C.blue,c2:RB[(reps*2+3)%7],pc:C.pink};
+    side(J,ox,oy,s,{...gl,glow:40});
+    skel(J,ox,oy,s,bad?C.cyan:C.lime,bad?{spineCol:C.red}:{});
+    // HUD
+    hudBar(110,620,560,40,hp,bad||pw||hp<.35?C.red:hp<.7?C.yellow:C.lime,'FORM HP');
+    pill('LV 1',880,620,48,C.yellow,'#000',{glow:C.yellow});
+    T('REPS '+(bad?'✕':reps),970,700,40,'#fff',{align:'right',f:'IX'});
+    if(bad){
+      pop([['YOUR',C.white],['SQUAT',C.white]],540,230,116,t,0);
+      pop([['IS',C.white],['LOSING',C.red],['HP',C.red]],540,365,116,t,.15,.08,{glow:C.red});
+      const k=seg(t,.12,.35);if(k>0&&t<2.4)pill('⚠ BOSS: BUTT WINK',540,500,46,C.red,'#fff',{scale:back(k)*(1+.04*Math.sin(t*14)),glow:C.red});
+      floatTxt('-20 HP',730,1120,C.red,t,.15,84);floatTxt('-20 HP',730,1120,C.red,t,1.65,84);
+      if(t>2.4){const k2=seg(t,2.4,2.7);pill('FitPose found the fix…',540,500,46,C.lime,'#000',{scale:back(k2),glow:C.lime,f:'IX'})}
+    } else if(pw){
+      const k=seg(t,3,3.35);X.save();X.fillStyle='#000b';X.fillRect(0,0,W,H);X.restore();
+      bgBurst(t,3);
+      X.save();X.translate(540,930);X.rotate(Math.sin(t*8)*.05);const sc=back(k);X.scale(sc,sc);
+      X.shadowColor=C.lime;X.shadowBlur=80;X.fillStyle=C.lime;rr(-380,-330,760,660,70);X.fill();X.shadowBlur=0;X.fillStyle='#000';rr(-350,-300,700,600,52);X.fill();X.restore();
+      T('POWER-UP!',540,270,140,C.yellow,{scale:back(k),glow:C.yellow,stroke:20});
+      T('🛡',540,820,200,'#fff',{scale:back(k)});
+      T('FIX UNLOCKED',540,1030,62,C.lime,{scale:back(k),f:'IX',ls:4});
+      T('brace before you go down',540,1120,44,'#fff',{scale:back(k),f:'IX'});
+      T('stop before your back tucks',540,1180,44,'#fff',{scale:back(k),f:'IX'});
+    } else {
+      pop([['PERFECT',C.lime],['REPS',C.white]],540,230,116,t,3.85,.1,{glow:C.lime});
+      if(reps>0){const k=seg(t,bottoms[reps-1],bottoms[reps-1]+.25);T('x'+reps+' COMBO',540,380,110,RB[(reps*2)%7],{scale:lerp(1.6,1,eo(k)),glow:RB[(reps*2)%7],stroke:16,rot:-.05})}
+      else pill('back stays flat ✓',540,380,48,C.lime,'#000',{scale:back(seg(t,3.9,4.2)),glow:C.lime,f:'IX'});
+      bottoms.forEach((b,i)=>floatTxt('+100',740,1100,RB[(i*2+2)%7],t,b,96));
+      hudBar(110,1840-60,860,22,seg(t,3.8,7.3),C.yellow,'XP');
+    }
+   } else {
+    // LEVEL UP
+    bgBurst(t,7.4);
+    const k=seg(t,7.4,7.75);
+    ['LEVEL','UP!'].forEach((w,i)=>{const s2=w.split('');s2.forEach((ch,j)=>{const x=540+(j-(s2.length-1)/2)*(i?150:132),y=330+i*190+Math.sin(t*8+j)*16;
+      T(ch,x,y,i?190:170,RB[(j+i*3+Math.floor(t*8))%7],{scale:back(seg(t,7.4+j*.04+i*.15,7.7+j*.04+i*.15)),stroke:22,glow:'#fff6'})})});
+    const k2=seg(t,7.8,8.1);
+    if(k2>0){X.save();X.translate(540,930);X.rotate(t*1.5);for(let i=0;i<8;i++){X.rotate(Math.PI/4);X.fillStyle=RB[i%7];X.fillRect(170,-14,70*back(k2),28)}X.restore();
+      pill('LV 2',540,930,110,C.yellow,'#000',{scale:back(k2)*(1+.05*Math.sin(t*10)),glow:C.yellow});}
+    ['BACK ✓','DEPTH ✓','KNEES ✓'].forEach((s2,i)=>{const kk=seg(t,8.3+i*.2,8.55+i*.2);if(kk>0)pill(s2,[230,540,850][i],1170,46,[C.cyan,C.pink,C.orange][i],'#000',{scale:back(kk),glow:[C.cyan,C.pink,C.orange][i],f:'IX'})});
+    const k3=seg(t,8.85,9.1);if(k3>0)pill('use a video you already have',540,1370,48,'#fff','#000',{scale:back(k3)});
+   }
+   confetti(t,7.4,120,21);flash(t,0,C.red,.25);flash(t,3,C.lime);flash(t,7.4,C.white,.25);
+  });
+  wipe(t,3.7,C.lime);wipe(t,7.3,C.yellow);
+  if(t<3.8||(t>7.4&&t<9.4))brand();cta(t,9.4,'LEVEL','no app to download');vignette();
+ }};
 window.V=V;window.render=(name,t)=>{V[name].draw(t)};
 window.ready=document.fonts.load('100px IB').then(()=>Promise.all(['IBI','IX','IM'].map(f=>document.fonts.load('60px '+f))));
 </script></body></html>

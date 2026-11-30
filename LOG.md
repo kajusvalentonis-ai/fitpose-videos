@@ -10,9 +10,13 @@
 | 10 | 10_pov.mp4 | POV phone demo: upload, 0→99% analysis, score + 3 fixes, next set 91% | 2026-12-01 00:30 |
 | 11 | 11_spot.mp4 | "Spot the mistake" game: 3 rapid rounds (knee cave, lower back rounds, deadlift hips first), 1.6 s timer bar, slow-mo red reveal + fix, "how many did you get?"; end card "no app to download", word SPOT | 2026-12-01 17:30 |
 | 12 | 12_myth.mp4 | Myth vs fact: "knees never past toes" (red, chest folds, live lean °) → FACT knees can pass toes if heels flat (lime) → split screen lean 65° vs 33° → "works on ANY phone" iPhone/Android, no app; word MYTH | 2026-12-02 00:30 |
+| 13 | 13_thisthat.mp4 | "THIS or THAT?" 4 rapid split-screen rounds (knees cave vs out, back rounds vs flat, half rep vs full depth, deadlift hips first vs together), 1 s timer, ✓/✕ reveal + slow-mo + fix line, "4 for 4? Which one is YOU?", "works on Android too"; word PICK | 2026-12-02 17:30 |
+| 14 | 14_level.mp4 | Arcade game: "your squat is losing HP" (FORM HP bar draining, -20 HP popups, BOSS: BUTT WINK) → POWER-UP fix card → perfect reps, +100s, combo counter, XP bar → rainbow LEVEL UP! LV 2; "use a video you already have", end tag "no app to download"; word LEVEL | 2026-12-03 00:30 |
 
 Performance before the redesign (Buffer, Nov 13–27): TikTok median ~200 views, avg watch ~4 s; Instagram ~120 views.
 
-Ideas not made yet: bench press elbow flare (top view), overhead press lower-back arch, lunge balance "tightrope feet", "3 signs your squat is fine", lat pulldown swinging, RDL vs deadlift, "rate my form" series Day 1/2/3, more myth vs fact (e.g. "always go ass-to-grass", "never round your back on anything"), coach vs app split screen, spot-the-mistake round 2 (bench/OHP/lunge).
+Ideas not made yet: bench press elbow flare (top view), overhead press lower-back arch, lunge balance "tightrope feet", "3 signs your squat is fine", lat pulldown swinging, RDL vs deadlift, arcade sequel (deadlift boss level), "rate my form" series Day 1/2/3, more myth vs fact (e.g. "always go ass-to-grass", "never round your back on anything"), coach vs app split screen, spot-the-mistake round 2 (bench/OHP/lunge).
 
 Nov 29 metrics check (last 7 days): best = 09_quiz (TikTok 259 views, IG 124 views with 6.8 s avg watch). Interactive/game formats do best → 11_spot and 12_myth lean on that.
+
+Nov 30 metrics check (last 7 days): most views = 09_quiz TikTok 271 (06_knees TikTok 260); longest avg watch = 09_quiz IG 6.8 s, 02_lunge/03_solo IG ~6.6 s. TikTok avg watch still ~3–3.5 s on new videos. Game/interactive formats still lead → 13_thisthat (viewer picks) and 14_level (game HUD).
