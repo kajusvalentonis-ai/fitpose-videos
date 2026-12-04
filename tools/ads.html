@@ -940,6 +940,116 @@ V.tf={D:11.5,beats:[0,1.5,2.6,4.1,5.2,6.7,7.8,9.6],sfx:[['hit',0],['tick',.4],['
   wipe(t,RD-.15,C.cyan);wipe(t,2*RD-.15,C.pink);wipe(t,7.65,C.yellow);
   if(t<9.6)brand();cta(t,9.6,'TRUE','works on Android too');vignette();
  }};
+// 16) ONLY 1 IS WRONG — find the odd lifter, grid grows 4 → 6 → 9
+function card(x,y,w,h,col,a=1,lw=6){X.save();X.globalAlpha=a;X.shadowColor=col;X.shadowBlur=30;X.fillStyle='#0b0b14d9';rr(x-w/2,y-h/2,w,h,30);X.fill();X.shadowBlur=0;X.lineWidth=lw;X.strokeStyle=col;X.stroke();X.restore()}
+V.odd={D:11.5,beats:[0,1.75,2.6,4.35,5.2,6.95,7.8,9.5],sfx:[['hit',0],['tick',.4],['tick',.8],['tick',1.2],['hit',1.75],['buzz',1.8],['whoosh',2.5],['tick',3.0],['tick',3.4],['tick',3.8],['hit',4.35],['buzz',4.4],['whoosh',5.1],['tick',5.6],['tick',6.0],['tick',6.4],['hit',6.95],['buzz',7.0],['whoosh',7.7],['ding',7.8],['confetti',7.8],['pop',8.3],['pop',8.6],['pop',8.9],['whoosh',9.4],['pop',9.65]],
+ draw(t){
+  const RD=2.6,RV=1.75;
+  const R=[{c:2,r:2,odd:2,k:'cave',n:4,lab:'✕ KNEES CAVE IN',fix:'✓ push knees out over toes',a:C.pink,b:C.blue},
+           {c:3,r:2,odd:4,k:'lean',n:6,lab:'✕ CHEST DROPS',fix:'✓ chest up + brace your core',a:C.orange,b:C.violet},
+           {c:3,r:3,odd:7,k:'dl',n:9,lab:'✕ HIPS SHOOT UP',fix:'✓ chest + hips rise together',a:C.cyan,b:C.pink}];
+  const hits=[[0,1.4]];for(let r=0;r<3;r++){hits.push([r*RD+RV,1.6]);if(r)hits.push([r*RD,1.1])}hits.push([7.8,1.6],[9.5,1]);
+  cam(t,hits,()=>{
+   if(t<7.8){
+    const ri=Math.min(2,Math.floor(t/RD)),lt=t-ri*RD,rev=lt>=RV,Q=R[ri],kr=seg(lt,RV,RV+.3);
+    bg(t,rev?C.red:Q.a,Q.b,{grid:false});
+    const gx0=40,gx1=1040,gy0=520,gy1=1560,cw=(gx1-gx0)/Q.c,ch=(gy1-gy0)/Q.r;
+    const mt=rev?ri*RD+RV+(lt-RV)*.45:t; // slow-mo after reveal
+    for(let i=0;i<Q.c*Q.r;i++){
+      const ci=i%Q.c,rw=Math.floor(i/Q.c),cx=gx0+cw*(ci+.5),cy=gy0+ch*(rw+.5),odd=i===Q.odd;
+      const kin=back(seg(lt,.03*i,.03*i+.3));if(kin<=0)continue;
+      const col=RB[(i+ri*2)%7],dim=rev&&!odd?.3:1,grow=odd?1+.1*eo(kr):1;
+      X.save();X.translate(cx,cy);X.scale(kin*grow,kin*grow);X.translate(-cx,-cy);
+      card(cx,cy,cw-22,ch-22,rev?(odd?C.red:'#ffffff40'):col,dim,odd&&rev?10:6);
+      X.save();X.globalAlpha=dim;
+      const foot=cy+ch/2-48;
+      if(Q.k==='cave'){const parts=front(cyc(mt+.7,1.4),odd?1.15:-.2,cx,foot,.47,{c1:C.violet,c2:col,pc:C.orange,glow:25});if(rev&&odd)frontSkel(parts,C.red)}
+      else if(Q.k==='lean'){const J=squatJ(cyc(mt+.7,1.4),odd?{lean:34}:{});side(J,cx-20,foot,.5,{c1:C.violet,c2:col,pc:C.blue,glow:25});if(rev&&odd)skel(J,cx-20,foot,.5,C.cyan,{spineCol:C.red})}
+      else{const p=Math.sin(Math.PI*(((mt+.35)%1.4)/1.4));const J=dlJ(eio(p),odd);side(J,cx-25,foot-10,.33,{c1:C.violet,c2:col,pc:C.yellow,glow:25});if(rev&&odd)skel(J,cx-25,foot-10,.33,C.cyan,{spineCol:C.red})}
+      X.restore();
+      const bx=cx-cw/2+52,by=cy-ch/2+50;X.save();X.globalAlpha=dim;X.fillStyle=rev&&odd?C.red:'#fff';X.beginPath();X.arc(bx,by,30,0,7);X.fill();X.restore();
+      T(String(i+1),bx,by+2,36,rev&&odd?'#fff':'#000',{alpha:dim});
+      X.restore();
+      if(rev&&odd){X.save();X.strokeStyle=C.red;X.lineWidth=10;X.shadowColor=C.red;X.shadowBlur=40;X.globalAlpha=eo(kr);X.beginPath();X.arc(cx,cy,Math.min(cw,ch)*.5+8*Math.sin(t*12),0,7);X.stroke();X.restore()}
+    }
+    // header
+    pop([['ONLY',C.white],['1',C.yellow],['IS',C.white],['WRONG',C.red]],540,110,104,t,0,.07,{glow:C.red});
+    pill('ROUND '+(ri+1)+'/3  ·  '+Q.n+' lifters',540,235,44,'#fff','#000',{scale:back(seg(lt,0,.25)),f:'IX'});
+    if(!rev){const left=1-seg(lt,.1,RV);X.fillStyle='#ffffff20';rr(140,330,800,30,15);X.fill();X.save();X.shadowColor=C.yellow;X.shadowBlur=25;X.fillStyle=left>.35?C.yellow:C.red;rr(140,330,800*left,30,15);X.fill();X.restore();
+      T('find it before the bar runs out',540,420,44,'#fff',{f:'IX',alpha:.95,stroke:8});}
+    else{stamp(Q.lab,540,370,64,C.red,'#fff',kr,-.04);}
+    if(!rev){const k=seg(lt,.5,.75);if(k>0)pill('comment the number!',540,1665,46,C.yellow,'#000',{scale:back(k)*(1+.03*Math.sin(t*10)),glow:C.yellow,f:'IX'})}
+    else{const k=seg(lt,RV+.25,RV+.5);if(k>0)pill(Q.fix,540,1665,44,'#0b2e0bee',C.lime,{scale:back(k),border:C.lime,f:'IX'});
+      floatTxt('#'+(Q.odd+1)+'!',540,1000,C.red,t,ri*RD+RV,150)}
+   } else if(t<9.5){
+    bg(t,RB[Math.floor(t*6)%7],RB[(Math.floor(t*6)+3)%7]);bgBurst(t,7.8);
+    pop([['3',RB[Math.floor(t*8)%7]],['FOR',C.white],['3?',RB[(Math.floor(t*8)+3)%7]]],540,230+Math.sin(t*8)*12,180,t,7.8,.1,{glow:'#fff6'});
+    pop([['COACH',C.yellow],['EYES',C.yellow],['UNLOCKED',C.white]],540,410,84,t,8.05,.08,{glow:C.yellow});
+    [['#3',C.pink,'KNEES'],['#5',C.orange,'CHEST'],['#8',C.cyan,'HIPS']].forEach(([s2,col,w],i)=>{const k=seg(t,8.25+i*.15,8.5+i*.15);if(k<=0)return;const x=220+i*320,y=630+Math.sin(t*6+i)*14;
+      X.save();X.translate(x,y);X.scale(back(k),back(k));X.shadowColor=col;X.shadowBlur=40;X.fillStyle=col;X.beginPath();X.arc(0,0,120,0,7);X.fill();X.shadowBlur=0;X.restore();
+      T(s2,x,y-20,90,'#000',{scale:back(k)});T(w,x,y+60,36,'#000',{scale:back(k),f:'IX'})});
+    const k1=seg(t,8.7,8.95);if(k1>0)pill('FitPose finds it in YOUR clip',540,880,50,'#fff','#000',{scale:back(k1)});
+    const k2=seg(t,8.9,9.15);if(k2>0)pill('works on Android too',540,1005,50,C.lime,'#000',{scale:back(k2)*(1+.03*Math.sin(t*9)),glow:C.lime,f:'IX'});
+    const J=squatJ(cyc(t,1.1));side(J,430,1765,.75,{c1:C.blue,c2:RB[Math.floor(t*5)%7],pc:C.pink,glow:40});skel(J,430,1765,.75,C.lime);
+   }
+   confetti(t,7.8,140,91);[0,1,2].forEach(r=>flash(t,r*RD+RV,C.red,.25));flash(t,7.8,C.white,.3);
+  });
+  wipe(t,RD-.15,C.orange);wipe(t,2*RD-.15,C.cyan);wipe(t,7.65,C.yellow);
+  if(t<9.5)brand();cta(t,9.5,'FIND','no app to download');vignette();
+ }};
+// 17) DON'T BLINK — 6 deadlift reps, one goes wrong
+V.blink={D:11.5,beats:[0,1.0,1.85,2.7,3.55,4.4,5.25,6.1,7.2,8.5,9.6],sfx:[['hit',0],['buzz',.2],['whoosh',.9],['hit',1.0],['hit',1.85],['hit',2.7],['hit',3.55],['hit',4.4],['hit',5.25],['riser',5.5],['whoosh',6.05],['tick',6.3],['tick',6.65],['tick',7.0],['hit',7.2],['buzz',7.25],['slow',7.4],['whoosh',8.4],['ding',8.5],['confetti',8.5],['pop',8.9],['pop',9.2],['whoosh',9.5],['pop',9.75]],
+ draw(t){
+  const T0=1.0,RP=.85,BAD=3,TR=T0+6*RP;
+  const hits=[[0,1.5]];for(let i=0;i<6;i++)hits.push([T0+i*RP,1.2]);hits.push([6.1,1.2],[7.2,1.7],[8.5,1.4],[9.6,1]);
+  const ox=430,oy=1790,SC=1.3;
+  cam(t,hits,()=>{
+   if(t<T0){
+    bg(t,C.red,C.orange);
+    const J=dlJ(eio(lerp(.12,.62,t/T0)),true);side(J,ox,oy,SC,{c1:C.violet,c2:C.red,pc:C.yellow,glow:45});const sk=skel(J,ox,oy,SC,C.cyan,{spineCol:C.red});
+    X.save();X.strokeStyle=C.red;X.lineWidth=9;X.shadowColor=C.red;X.shadowBlur=30;X.beginPath();X.arc(sk.h.x,sk.h.y,120+12*Math.sin(t*12),0,7);X.stroke();X.restore();
+    pop([["DON'T",RB[Math.floor(t*8)%7]]],540,150+Math.sin(t*9)*8,150,t,0,.1,{f:'IBI',stroke:20,glow:'#fff5'});
+    pop([['BLINK',RB[(Math.floor(t*8)+3)%7]]],540,320+Math.sin(t*9+2)*8,190,t,.12,.1,{f:'IBI',stroke:24,glow:'#fff5'});
+    const k=seg(t,.3,.55);if(k>0)pill('1 of 6 reps looks like THIS',540,500,48,'#fff','#000',{scale:back(k)});
+    stamp('✕ HIPS SHOOT UP',540,640,56,C.red,'#fff',seg(t,.45,.7),-.04);
+   } else if(t<TR){
+    const ri=Math.min(5,Math.floor((t-T0)/RP)),lt=t-T0-ri*RP,kp=seg(lt,0,.2);
+    bg(t,RB[ri%7],RB[(ri+3)%7]);
+    const p=Math.sin(Math.PI*clamp(lt/RP));const J=dlJ(eio(p),ri===BAD);
+    side(J,ox,oy,SC,{c1:C.violet,c2:RB[(ri+4)%7],pc:RB[(ri+2)%7],glow:45});skel(J,ox,oy,SC,'#fff');
+    T('which rep is wrong?',540,95,46,'#fff',{f:'IX',stroke:8});
+    T('REP '+(ri+1),540,250,190,'#fff',{scale:lerp(1.4,1,eo(kp)),glow:RB[(ri+4)%7],stroke:26,f:'IBI'});
+    for(let i=0;i<6;i++){const x=150+i*130,y=450,on=i<=ri;X.save();X.fillStyle=on?RB[(i+4)%7]:'#ffffff1c';if(i===ri){X.shadowColor='#fff';X.shadowBlur=40}rr(x-55,y-48,110,96,22);X.fill();X.restore();
+      T(on?'?':String(i+1),x,y+2,52,on?'#000':'#ffffff80',{scale:i===ri?lerp(1.5,1,eo(kp)):1})}
+   } else if(t<7.2){
+    bg(t,C.violet,C.cyan);
+    pop([['WHICH',C.white],['REP?',C.yellow]],540,190,150,t,TR,.1,{glow:C.yellow});
+    const k=seg(t,TR+.15,TR+.4);if(k>0)pill('comment the number',540,360,52,'#fff','#000',{scale:back(k)});
+    for(let i=0;i<6;i++){const x=240+(i%3)*300,y=600+Math.floor(i/3)*230,kk=seg(t,TR+.05*i,TR+.05*i+.3);if(kk<=0)continue;const col=RB[(i+4)%7],pu=back(kk)*(1+.06*Math.sin(t*14+i));
+      X.save();X.translate(x,y);X.scale(pu,pu);X.shadowColor=col;X.shadowBlur=50;X.fillStyle=col;X.beginPath();X.arc(0,0,95,0,7);X.fill();X.shadowBlur=0;X.restore();T(String(i+1),x,y+4,110,'#000',{scale:pu})}
+    const n=3-Math.floor((t-TR)/((7.2-TR)/3)),kn=((t-TR)%((7.2-TR)/3))/((7.2-TR)/3);
+    T(String(Math.max(1,n)),540,1300,420,RB[(n+2)%7],{scale:lerp(1.5,1,eo(kn*3)),glow:RB[(n+2)%7],stroke:30,f:'IBI',alpha:1-kn*.5});
+   } else if(t<8.5){
+    bg(t,C.red,C.violet);
+    const J=dlJ(eio(lerp(.1,.62,seg(t,7.2,8.5))),true);side(J,ox,oy,SC,{c1:C.violet,c2:C.red,pc:C.yellow,glow:45});const sk=skel(J,ox,oy,SC,C.cyan,{spineCol:C.red});
+    X.save();X.strokeStyle=C.red;X.lineWidth=9;X.shadowColor=C.red;X.shadowBlur=30;X.beginPath();X.arc(sk.h.x,sk.h.y,120+12*Math.sin(t*12),0,7);X.stroke();X.restore();
+    stamp('REP 4!',540,220,190,C.red,'#fff',seg(t,7.2,7.5),-.05);
+    const k=seg(t,7.5,7.75);if(k>0)pill('✕ hips rise before the chest',540,430,46,'#000c','#fff',{scale:back(k),border:C.red,f:'IX'});
+    const k2=seg(t,7.65,7.9);if(k2>0)pill('your lower back takes the load',540,540,40,C.red,'#fff',{scale:back(k2),glow:C.red,f:'IX'});
+    const k3=seg(t,7.8,8.05);if(k3>0)pill('⏸ SLOW-MO',540,640,38,'#ffffff22','#fff',{scale:back(k3),f:'IX'});
+   } else if(t<9.6){
+    bg(t,C.lime,C.cyan);
+    const p=Math.sin(Math.PI*clamp(((t-8.5)%1.1)/1.1));const J=dlJ(eio(p),false);side(J,ox,oy,SC,{c1:C.blue,c2:RB[Math.floor(t*5)%7],pc:C.pink,glow:45});skel(J,ox,oy,SC,C.lime);
+    pop([['THE',C.white],['FIX:',C.lime]],540,170,130,t,8.5,.1,{glow:C.lime});
+    const k=seg(t,8.7,8.95);if(k>0)pill('✓ chest + hips rise together',540,330,48,C.lime,'#000',{scale:back(k),glow:C.lime,f:'IX'});
+    const k2=seg(t,8.85,9.1);if(k2>0)pill('FitPose catches it in YOUR clip',540,450,44,'#fff','#000',{scale:back(k2),f:'IX'});
+    const k3=seg(t,9.0,9.25);if(k3>0)pill('no app to download',540,570,48,C.yellow,'#000',{scale:back(k3)*(1+.03*Math.sin(t*9)),glow:C.yellow,f:'IX'});
+   }
+   confetti(t,8.5,130,101);flash(t,0,C.red,.25);for(let i=0;i<6;i++)flash(t,T0+i*RP,'#fff',.12);flash(t,7.2,C.red,.3);flash(t,8.5,C.lime,.25);
+  });
+  wipe(t,.85,C.yellow);wipe(t,TR-.15,C.violet);wipe(t,8.35,C.lime);
+  if(t<9.6)brand();cta(t,9.6,'BLINK','works on Android too');vignette();
+ }};
 window.V=V;window.render=(name,t)=>{V[name].draw(t)};
 window.ready=document.fonts.load('100px IB').then(()=>Promise.all(['IBI','IX','IM'].map(f=>document.fonts.load('60px '+f))));
 </script></body></html>
