@@ -1305,6 +1305,135 @@ V.day={D:11.5,beats:[0,2,3.2,4.6,6,7.2,8.3,9.4],sfx:[['hit',0],['buzz',.4],['pop
   wipe(t,1.85,C.yellow);wipe(t,8.15,C.pink);
   if(t<9.4)brand();cta(t,9.4,'DAY','works on Android too');vignette();
  }};
+// 27) iPHONE vs ANDROID — same clip on two phones, same 3 fixes, same score climb
+function phoneUI(cx,cy,s,o){ // o: col, score, f:[f1,f2,f3] (1 = still bad), t, scan, tilt, lab
+  const t=o.t,col=o.col;X.save();X.translate(cx,cy);X.rotate(o.tilt||0);X.scale(s,s);
+  X.shadowColor=col;X.shadowBlur=70;X.fillStyle='#0b0b14';rr(-220,-450,440,900,64);X.fill();X.shadowBlur=0;X.lineWidth=12;X.strokeStyle=col;X.stroke();
+  const g=X.createLinearGradient(0,-410,0,430);g.addColorStop(0,col+'40');g.addColorStop(1,'#060609');X.fillStyle=g;rr(-200,-415,400,845,44);X.fill();
+  X.fillStyle='#000';rr(-55,-438,110,24,12);X.fill();
+  X.fillStyle='#ffffff22';rr(-180,-392,360,52,26);X.fill();X.restore();
+  const L2=(x,y)=>P(cx+(x*Math.cos(o.tilt||0)-y*Math.sin(o.tilt||0))*s,cy+(x*Math.sin(o.tilt||0)+y*Math.cos(o.tilt||0))*s);
+  X.save();X.translate(cx,cy);X.rotate(o.tilt||0);X.scale(s,s);
+  T('fitpose · in your browser',0,-365,24,'#fff',{f:'IX',alpha:.9});
+  ring(0,-245,72,o.score,rcol(o.score),{w:16,fs:46});
+  const [f1,f2,f3]=o.f;const J=squatJ(cyc(t+.7,1.3),{lean:24*f1,wink:1.4*f2,shallow:.5*f3});
+  side(J,-50,345,.58,{c1:C.violet,c2:col,pc:C.pink,glow:25});
+  skel(J,-50,345,.58,C.cyan,{spineCol:f1>.5||f2>.5?C.red:C.lime,legCol:f3>.5?C.red:C.lime});
+  if(o.scan)scanLine(-200,-120,400,540,t,C.cyan);
+  const nb=(f1>.5)+(f2>.5)+(f3>.5);
+  pill(nb?'✕ '+nb+(nb>1?' mistakes':' mistake'):'✓ looks great',0,395,30,nb?C.red:C.lime,nb?'#fff':'#000',{f:'IX',glow:nb?C.red:C.lime,scale:1+.04*Math.sin(t*12)});
+  X.restore();
+  if(o.lab)pill(o.lab,cx,cy-450*s-10,44,col,'#000',{glow:col,scale:o.labk??1});
+}
+const PF=[{t:3.0,lab:'chest up',sc:68,a:C.orange,b:C.pink},{t:4.3,lab:'back flat',sc:81,a:C.yellow,b:C.cyan},{t:5.6,lab:'full depth',sc:93,a:C.lime,b:C.blue}];
+V.phones={D:11.5,beats:[0,2,3,4.3,5.6,7,9.4],sfx:[['hit',0],['buzz',.3],['pop',1.0],['whoosh',1.9],['hit',2.0],['scan',2.1],['tick',2.5],['hit',3.0],['ding',3.05],['tick',3.6],['hit',4.3],['ding',4.35],['tick',4.9],['hit',5.6],['ding',5.65],['riser',6.2],['hit',7.0],['ding',7.05],['confetti',7.0],['pop',7.6],['pop',7.85],['pop',8.1],['whoosh',9.3],['pop',9.55]],
+ draw(t){
+  const T0=2.0,T1=7.0,mi=PF.filter(m=>t>=m.t).length;
+  const hits=[[0,1.4],[T0,1.3]];PF.forEach(m=>hits.push([m.t,1.4]));hits.push([T1,1.7],[9.4,1]);
+  const fx=i=>1-eo(seg(t,PF[i].t,PF[i].t+.35));
+  const sc0=[47,...PF.map(m=>m.sc)],sc=t<T0?47:mi?lerp(sc0[mi-1],sc0[mi],eo(seg(t,PF[mi-1].t,PF[mi-1].t+.4))):47;
+  cam(t,hits,()=>{
+   if(t<T0){
+    bg(t,C.red,C.violet);
+    const f=[1,1,1];
+    phoneUI(280,1170,1.04,{col:C.cyan,score:47*eo(seg(t,0,.4))+0,f,t,lab:'iPHONE',labk:back(seg(t,0,.25)),tilt:-.05+.015*Math.sin(t*3)});
+    phoneUI(800,1170,1.04,{col:C.lime,score:47*eo(seg(t,.05,.45)),f,t:t+.05,lab:'ANDROID',labk:back(seg(t,.1,.35)),tilt:.05-.015*Math.sin(t*3)});
+    pop([['iPHONE',C.cyan],['vs',C.white],['ANDROID',C.lime]],540,190,98,t,0,.07);
+    pop([['SAME',C.white],['CLIP.',C.white],['SAME',C.white],['CHECK.',C.yellow]],540,320,80,t,.4,.08,{glow:C.yellow});
+    const k=seg(t,.9,1.15);if(k>0)pill('no app on either one',540,455,48,'#fff','#000',{scale:back(k)});
+   } else if(t<T1){
+    const Q=mi?PF[mi-1]:{a:C.red,b:C.violet};bg(t,Q.a,Q.b);
+    const f=[fx(0),fx(1),fx(2)],bob=i=>Math.sin(t*6+i*Math.PI)*.03+(mi?Math.sin((t-PF[mi-1].t)*30)*.06*Math.exp(-(t-PF[mi-1].t)*6):0);
+    T('same clip on both phones',540,92,42,'#fff',{f:'IX',alpha:.9});
+    const kp=mi?eo(seg(t,PF[mi-1].t,PF[mi-1].t+.2)):1;
+    T(Math.round(sc)+'%',540,255,200,rcol(sc),{scale:lerp(1.35,1,kp),glow:rcol(sc),stroke:24,f:'IBI'});
+    ['chest','back','depth'].forEach((s2,i)=>{const ok=t>=PF[i].t,k=ok?seg(t,PF[i].t,PF[i].t+.25):seg(t,T0+.2+i*.12,T0+.45+i*.12);
+      pill((ok?'✓ ':'✕ ')+(ok?PF[i].lab:s2),[200,540,880][i],450,40,ok?C.lime:C.red,ok?'#000':'#fff',{f:'IX',glow:ok?C.lime:C.red,scale:back(k)*(ok?1:1+.03*Math.sin(t*14+i))})});
+    phoneUI(280,1165,1.06,{col:C.cyan,score:sc,f,t,scan:t<PF[0].t,tilt:-.04+bob(0),lab:'iPHONE'});
+    phoneUI(800,1165,1.06,{col:C.lime,score:sc,f,t:t+.05,scan:t<PF[0].t,tilt:.04+bob(1),lab:'ANDROID'});
+    PF.forEach((m,j)=>{const ks=seg(t,m.t,m.t+.3);if(ks>0&&t<m.t+.85)stamp('FIX '+(j+1)+'!',540,1165,90,m.a,'#000',ks,j%2?.06:-.06)});
+    if(t<PF[0].t)stamp('SCANNING...',540,1165,64,C.cyan,'#000',seg(t,T0,T0+.25),-.04);
+    if(t>=6.2){const k=seg(t,6.2,6.45);pill('93% = 93%',540,1770,58,C.lime,'#000',{scale:back(k)*(1+.03*Math.sin(t*10)),glow:C.lime})}
+   } else if(t<9.4){
+    bg(t,RB[Math.floor(t*6)%7],RB[(Math.floor(t*6)+3)%7]);bgBurst(t,T1);
+    pop([['ANY',C.white],['PHONE.',C.yellow]],540,190,150,t,T1,.1,{glow:C.yellow});
+    pop([['SAME',C.white],['FIXES.',C.lime]],540,345,120,t,T1+.15,.1,{glow:C.lime});
+    const k1=seg(t,7.5,7.75);if(k1>0)pill('no app to download',540,500,54,'#fff','#000',{scale:back(k1)});
+    const k2=seg(t,7.75,8.0);if(k2>0)pill('use a video you already have',540,625,46,C.cyan,'#000',{scale:back(k2)*(1+.03*Math.sin(t*9)),glow:C.cyan,f:'IX'});
+    const kp=back(seg(t,T1,T1+.35));
+    phoneUI(290,1310,.8*kp,{col:C.cyan,score:93,f:[0,0,0],t,tilt:-.08+.03*Math.sin(t*5),lab:'iPHONE'});
+    phoneUI(790,1310,.8*kp,{col:C.lime,score:93,f:[0,0,0],t:t+.05,tilt:.08-.03*Math.sin(t*5),lab:'ANDROID'});
+   }
+   confetti(t,T1,150,131);PF.forEach((m,i)=>{flash(t,m.t,C.lime,.2);confetti(t,m.t,40,132+i)});flash(t,0,C.red,.25);flash(t,T0,C.white,.2);flash(t,T1,C.white,.3);
+  });
+  wipe(t,1.85,C.yellow);wipe(t,T1-.15,C.pink);
+  if(t<9.4)brand();cta(t,9.4,'PHONE','works on Android too');vignette();
+ }};
+// 28) HOW LOW SHOULD YOU SQUAT? — too high / just right / too low, depth gauge sweep
+const DPT=[{n:'QUARTER',lv:.2,d:.42,sc:41,f:{},a:C.red,b:C.violet},{n:'HALF',lv:.45,d:.68,sc:63,f:{},a:C.orange,b:C.pink},{n:'PARALLEL',lv:.72,d:.9,sc:88,f:{},a:C.yellow,b:C.cyan},
+  {n:'SWEET SPOT',lv:.84,d:1,sc:95,f:{},a:C.lime,b:C.blue},{n:'TOO DEEP',lv:.97,d:1,sc:58,f:{wink:1.7,lean:6},a:C.red,b:C.orange}];
+function gauge(x,y0,y1,lv,t,o={}){const h=y1-y0,w=o.w||110;
+  X.save();X.fillStyle='#000b';rr(x-w/2-14,y0-14,w+28,h+28,30);X.fill();
+  [[0,.45,C.red],[.45,.7,C.orange],[.7,.9,C.lime],[.9,1,C.red]].forEach(([a,b,c])=>{X.fillStyle=c+(o.dimOther&&c!==C.lime?'55':'cc');rr(x-w/2,y0+a*h,w,(b-a)*h-4,12);X.fill()});
+  if(o.pulse){X.shadowColor=C.lime;X.shadowBlur=50+20*Math.sin(t*10);X.strokeStyle='#fff';X.lineWidth=8;rr(x-w/2-8,y0+.7*h-8,w+16,.2*h+12,16);X.stroke()}
+  X.restore();
+  if(lv!=null){const y=y0+lv*h;X.save();X.fillStyle='#fff';X.shadowColor='#fff';X.shadowBlur=30;X.beginPath();X.moveTo(x-w/2-60,y-30);X.lineTo(x-w/2-10,y);X.lineTo(x-w/2-60,y+30);X.fill();X.fillRect(x-w/2,y-5,w,10);X.restore()}
+  T('HIGH',x,y0-50,30,'#fff',{f:'IX',ls:3});T('DEEP',x,y1+50,30,'#fff',{f:'IX',ls:3})}
+V.depth={D:11.5,beats:[0,2,3,4,5,6,7,9.4],sfx:[['hit',0],['buzz',.3],['pop',.6],['pop',.8],['pop',1.0],['whoosh',1.9],['hit',2.0],['buzz',2.1],['hit',3.0],['buzz',3.1],['hit',4.0],['ding',4.1],['hit',5.0],['ding',5.05],['confetti',5.0],['hit',6.0],['buzz',6.05],['slow',6.1],['whoosh',6.9],['hit',7.0],['ding',7.05],['confetti',7.0],['pop',7.6],['pop',7.85],['pop',8.1],['whoosh',9.3],['pop',9.55]],
+ draw(t){
+  const T0=2.0,T1=7.0,si=t<T0?0:Math.min(4,Math.floor(t-T0)),tw=t-T0-si;
+  const hits=[[0,1.4]];for(let i=0;i<5;i++)hits.push([T0+i,i===3||i===4?1.7:1.1]);hits.push([T1,1.6],[9.4,1]);
+  cam(t,hits,()=>{
+   if(t<T0){
+    bg(t,C.red,C.lime);
+    const PN=[{x:185,lab:'TOO HIGH',c:C.red,sc:'58%',f:{shallow:1}},{x:540,lab:'JUST RIGHT',c:C.lime,sc:'94%',f:{}},{x:895,lab:'TOO LOW',c:C.red,sc:'61%',f:{wink:1.7,lean:6}}];
+    PN.forEach((p,i)=>{X.save();X.fillStyle=p.c+'26';rr(p.x-170,640,340,1110,40);X.fill();X.lineWidth=10;X.strokeStyle=p.c;X.shadowColor=p.c;X.shadowBlur=45;rr(p.x-170,640,340,1110,40);X.stroke();X.restore();
+      const J=squatJ(cyc(t+.9+i*.04,1.6),p.f);side(J,p.x-45,1700,.8,{c1:C.violet,c2:p.c,pc:[C.yellow,C.pink,C.cyan][i],glow:25});
+      skel(J,p.x-45,1700,.8,i===1?C.lime:C.cyan,i===0?{legCol:C.red}:i===2?{spineCol:C.red}:{});
+      pill(p.lab,p.x,640,38,p.c,i===1?'#000':'#fff',{glow:p.c,scale:back(seg(t,i*.1,i*.1+.25)),f:'IX'});
+      T(p.sc,p.x,780,96,p.c,{glow:p.c,stroke:12,scale:back(seg(t,.3+i*.1,.55+i*.1))*(i===1?1+.05*Math.sin(t*14):1)});
+      if(i!==1){const k=seg(t,.6+i*.1,.85+i*.1);if(k>0)pill(i===0?'✕ half rep':'✕ back rounds',p.x,900,32,C.red,'#fff',{scale:back(k),f:'IX'})}});
+    pop([['HOW',C.white],['LOW',C.yellow],['SHOULD',C.white]],540,190,100,t,0,.07,{glow:C.yellow});
+    pop([['YOU',C.white],['SQUAT?',C.lime]],540,320,110,t,.25,.08,{glow:C.lime});
+    const k=seg(t,.9,1.15);if(k>0)pill('3 depths. 1 is right.',540,470,48,'#fff','#000',{scale:back(k)});
+   } else if(t<T1){
+    const Q=DPT[si];bg(t,Q.a,Q.b);
+    T('watch the score at each depth',540,92,42,'#fff',{f:'IX',alpha:.9});
+    const kp=eo(clamp(tw/.2));
+    T(Q.n,540,240,Q.n.length>8?130:170,Q.a,{scale:lerp(1.45,1,kp),glow:Q.a,stroke:22,f:'IBI'});
+    const sc=lerp(si?DPT[si-1].sc:41,Q.sc,eo(clamp(tw/.35)));
+    hudBar(110,420,860,34,(sc-30)/70,rcol(sc),'FORM SCORE  '+Math.round(sc)+'%');
+    for(let i=0;i<5;i++){const x=190+i*175,on=i<=si,c=rcol(DPT[i].sc);X.save();X.fillStyle=on?c:'#ffffff1c';if(i===si){X.shadowColor=c;X.shadowBlur=40}rr(x-75,520,150,56,16);X.fill();X.restore();
+      T(on?DPT[i].sc+'%':['1/4','1/2','PAR','SWEET','DEEP'][i],x,550,on?36:30,on?'#000':'#ffffff80',{f:'IX',scale:i===si?lerp(1.3,1,kp):1})}
+    // gauge: marker eases from prev level
+    const lv=lerp(si?DPT[si-1].lv:.05,Q.lv,eo(clamp(tw/.3)));
+    gauge(925,720,1640,lv,t,{w:100});
+    // lifter: one rep per step, bottoming at this depth
+    const p=clamp((tw-.08)/.84),dd=Math.sin(Math.PI*p)**.8;const J=squatJ(dd*Q.d*(Q.d<1?1:1),Q.f);
+    // shallow depths: squatJ uses d directly
+    const ox=330,oy=1800,s=1.22;side(J,ox,oy,s,{c1:C.violet,c2:Q.a,pc:C.blue,glow:45});
+    const bad=si<2||si===4;const sk=skel(J,ox,oy,s,C.cyan,{spineCol:si===4?C.red:C.lime,legCol:si<2?C.red:C.lime});
+    if(bad&&dd>.6){const pp=si===4?P((sk.h.x+sk.sh.x)/2,(sk.h.y+sk.sh.y)/2):sk.h;X.save();X.strokeStyle=C.red;X.lineWidth=9;X.shadowColor=C.red;X.shadowBlur=30;X.beginPath();X.arc(pp.x,pp.y,95+10*Math.sin(t*14),0,7);X.stroke();X.restore()}
+    const lab=[['✕ too high',C.red],['✕ still high',C.orange],['✓ good depth',C.lime],['✓ back stays flat',C.lime],['✕ back rounds',C.red]][si];
+    pill(lab[0],540,680,48,lab[1],lab[1]===C.red?'#fff':'#000',{scale:back(seg(tw,.1,.35))*(1+.03*Math.sin(t*12)),glow:lab[1],f:'IX'});
+    if(si===3){const ks=seg(tw,.05,.35);if(ks>0)stamp('SWEET SPOT!',540,850,80,C.lime,'#000',ks,-.05)}
+    if(si===4){const ks=seg(tw,.05,.35);if(ks>0)stamp('TOO DEEP!',540,850,84,C.red,'#fff',ks,.05)}
+   } else if(t<9.4){
+    bg(t,RB[Math.floor(t*6)%7],RB[(Math.floor(t*6)+3)%7]);bgBurst(t,T1);
+    pop([['AS',C.white],['LOW',C.lime],['AS',C.white]],540,180,120,t,T1,.08,{glow:C.lime});
+    pop([['YOUR',C.white],['BACK',C.white]],540,315,120,t,T1+.15,.08);
+    pop([['STAYS',C.yellow],['FLAT.',C.yellow]],540,450,120,t,T1+.3,.08,{glow:C.yellow});
+    gauge(870,700,1500,.84,t,{w:100,pulse:true,dimOther:true});
+    const kz=seg(t,7.6,7.85);if(kz>0)pill('← YOUR ZONE',620,700+.8*800,40,C.lime,'#000',{scale:back(kz)*(1+.04*Math.sin(t*10)),glow:C.lime,f:'IX'});
+    const k1=seg(t,8.0,8.25);if(k1>0)pill('FitPose finds YOUR depth',540,1610,50,'#fff','#000',{scale:back(k1)});
+    const k2=seg(t,8.2,8.45);if(k2>0)pill('no app to download',540,1735,46,C.cyan,'#000',{scale:back(k2)*(1+.03*Math.sin(t*9)),glow:C.cyan,f:'IX'});
+    const J=squatJ(cyc(t,1.1));side(J,330,1470,.78,{c1:C.blue,c2:RB[Math.floor(t*5)%7],pc:C.pink,glow:40});skel(J,330,1470,.78,C.lime);
+   }
+   confetti(t,T1,150,141);confetti(t,T0+3,60,142);flash(t,0,C.red,.25);for(let i=0;i<5;i++)flash(t,T0+i,i===3?C.lime:i===4||i===0?C.red:C.white,.2);flash(t,T1,C.white,.3);
+  });
+  wipe(t,1.85,C.yellow);wipe(t,T1-.15,C.lime);
+  if(t<9.4)brand();cta(t,9.4,'DEPTH','use a video you already have');vignette();
+ }};
 window.V=V;window.render=(name,t)=>{V[name].draw(t)};
 window.ready=document.fonts.load('100px IB').then(()=>Promise.all(['IBI','IX','IM'].map(f=>document.fonts.load('60px '+f))));
 </script></body></html>
