@@ -24,6 +24,9 @@ Short vertical ads (1080×1920, 30 fps, 10–12 s) for FitPose (fitpose-2.vercel
 - At least 1 of every 2 new videos should carry one of these lines on screen (in the hook or the end card), not only in the caption.
 - Vary the end-card comment word and the hook format (question, POV, number, before/after, myth vs fact) so no two days look alike.
 
+## Owner feedback (Dec 12 2026)
+- "Good, but next time way better and more realistic, so it attracts people." Make new videos look more like real gym footage, not flat cartoon graphics: a fuller, more lifelike lifter (body shape, gym clothes, shading), a real-looking gym background (rack, plates, floor, lighting), and a phone-camera / app-screen feel. Keep the skeleton overlay, scores and game hooks on top of that.
+
 ## Post schedule (Buffer)
 - Organization "My organization" id 6b06e238e6466fe00add13d9. Channels: TikTok "fitpose" 6b06e35b8541f09ecb9d1088, Instagram "fitp.ose" 6b06e6968541f09ecb9d2cc1 (metadata instagram {type:"reel", shouldShareToFeed:true}).
 - 2 videos a day. Slots (UTC): 17:30 (12:30 pm New York) and 00:30 (7:30 pm New York). Instagram goes 15 min after TikTok.
